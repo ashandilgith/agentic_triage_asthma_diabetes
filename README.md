@@ -94,6 +94,9 @@ of every under-triaged case.
 2. Build the test set (Synthea-based and hand-written cases) and label gold levels **independently of the rules**.
 3. Freeze the test set, model, prompts and policy; commit a pre-registration file; then run once.
 
+## Learning the code
+Read `docs/CODE_TUTORIAL.md`: a file-by-file walkthrough, with every place you need to change marked **CHANGE HERE**.
+
 ## AI use
 Code was written with AI assistance (Claude) and reviewed and tested by the author. The clinical
 rules, case labels, evaluation and thesis text are the author's own. Declared in the thesis AI-use statement.

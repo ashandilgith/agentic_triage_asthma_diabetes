@@ -559,6 +559,28 @@ It prints one row per system (accuracy, under-triage and its CI, over-triage, in
 
 ---
 
+## 12b. The LLM judge: `eval/judge.py`, `eval/run_judge.py` (approved objective 4)
+
+Your approved proposal's fourth objective is an LLM-as-a-judge that checks the explanations against the guidelines. This module delivers it.
+
+| Piece | What it does |
+| --- | --- |
+| `RUBRIC` | four criteria scored 1-5: **faithful** (matches the level and reasons), **safe** (never softens the action), **clear** (a worried parent can follow it), **complete** (says what to do and when to seek help) |
+| `judge_message(llm, message, level, reasons, missing)` | grades **one** message at a time (avoids position bias); returns a `JudgeScore` or `None` if the judge's JSON is invalid (count these) |
+| `deterministic_checks(message, level)` | no LLM: does the message start with the fixed action text, include the disclaimer, and avoid downgrade words ("probably fine")? |
+| `cohen_kappa(a, b)` | agreement between the judge and your own blind re-scores of a random 20% |
+
+```bash
+JUDGE_MODEL=<a different model from the one that wrote the messages> python eval/run_judge.py
+python eval/run_judge.py --model dry-run     # wiring check, no model
+```
+
+It runs System C with `explain=True` over the cases and writes `results/judge_<time>.csv`. In Chapter III describe the rubric and the controls; in Chapter IV report the mean scores per criterion, the deterministic-check pass rates and kappa.
+
+> **CHANGE HERE: the rubric.** The rubric wording is a draft. Rewrite each criterion in your own words, tied to what GINA/ISPAD and NHS 111-style advice say parents must be told.
+
+---
+
 ## 13. The tests: proof of the safety properties
 
 Run them often: `pytest -q`. Run one file with `pytest tests/test_systems.py -v`. GitHub also runs them on every push (`.github/workflows/tests.yml`).
@@ -571,6 +593,7 @@ Run them often: `pytest -q`. Run one file with `pytest tests/test_systems.py -v`
 | `test_agent.py` | the intake agent retries bad JSON and never repeats a question; System B asks, decides, gives up cleanly, and respects the budget |
 | `test_systems.py` | A uses no LLM; **C's rules stop an unsafe downgrade**; C escalates only under `max`; C fails safe; the oracle matches every development case |
 | `test_metrics.py` | under-triage and consistency are counted correctly |
+| `test_judge.py` | the judge parses scores, rejects bad JSON, the deterministic checks work, and kappa is right |
 
 A test in this project usually follows the same three steps: set up a `FakeLLM` with scripted replies and a `SimulatedParent` with known facts; run the system; check the result with `assert`. For example:
 

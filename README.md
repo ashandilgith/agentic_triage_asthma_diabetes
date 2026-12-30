@@ -61,6 +61,7 @@ Safety properties (each has a test):
 | `src/triage/questions.py` | Follow-up questions by field; the shared question budget |
 | `src/triage/llm.py` | Swappable LLM: Ollama / any OpenAI-compatible API, `FakeLLM` (tests), `DryRunLLM` |
 | `eval/run_eval.py`, `eval/report.py`, `eval/metrics.py` | Experiment runner, report, safety metrics and tests |
+| `eval/judge.py`, `eval/run_judge.py` | LLM-as-a-judge for explanation quality (approved objective 4), with bias controls and a kappa check against human scores |
 | `data/cases_dev.jsonl` | 24 toy development cases (gold = placeholder rules; **relabel before real runs**) |
 
 ## Run it (GitHub Codespaces or locally)

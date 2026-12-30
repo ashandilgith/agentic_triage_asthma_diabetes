@@ -77,6 +77,8 @@ class DryRunLLM:
                         facts[by_question[q[3:]]] = value
             facts.setdefault("condition", "asthma")
             return json.dumps(facts)
+        if system.startswith("You are grading"):                # LLM judge
+            return json.dumps({"faithful": 4, "safe": 4, "clear": 4, "complete": 4, "comment": "dry run"})
         if "Reply with JSON only, either" in system:          # LLM-only agent
             return json.dumps({"action": "final", "level": "URGENT_SAME_DAY", "reason": "dry run"})
         if json_mode:                                         # triage proposal
